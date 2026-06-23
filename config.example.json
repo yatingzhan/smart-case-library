@@ -1,0 +1,6 @@
+{
+  "ai_provider": "kimi",
+  "kimi_api_key": "你的Kimi_API_Key",
+  "doubao_api_key": "",
+  "doubao_model": "doubao-pro-32k"
+}

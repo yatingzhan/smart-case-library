@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: smart-case-library
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0
+      - key: AI_PROVIDER
+        sync: false
+      - key: KIMI_API_KEY
+        sync: false
+      - key: DOUBAO_API_KEY
+        sync: false
+      - key: DOUBAO_MODEL
+        sync: false

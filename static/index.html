@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能案例库</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #4F46E5;
+  --primary-light: #818CF8;
+  --primary-bg: #EEF2FF;
+  --success: #059669;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --gray-50: #F9FAFB;
+  --gray-100: #F3F4F6;
+  --gray-200: #E5E7EB;
+  --gray-300: #D1D5DB;
+  --gray-500: #6B7280;
+  --gray-700: #374151;
+  --gray-900: #111827;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--gray-50); color: var(--gray-900); }
+
+/* 顶部导航 */
+.navbar { background: white; border-bottom: 1px solid var(--gray-200); padding: 0 24px; position: sticky; top: 0; z-index: 100; }
+.navbar-inner { max-width: 1200px; margin: 0 auto; height: 56px; display: flex; align-items: center; justify-content: space-between; }
+.logo { font-size: 20px; font-weight: 700; color: var(--primary); cursor: pointer; }
+.logo span { color: var(--gray-700); font-weight: 400; }
+.nav-actions { display: flex; gap: 12px; }
+
+/* 按钮 */
+.btn { padding: 8px 16px; border-radius: var(--radius); border: none; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.15s; }
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: #4338CA; }
+.btn-outline { background: white; color: var(--primary); border: 1px solid var(--primary); }
+.btn-outline:hover { background: var(--primary-bg); }
+.btn-danger { background: white; color: var(--danger); border: 1px solid var(--danger); }
+.btn-sm { padding: 5px 12px; font-size: 13px; }
+.btn-ghost { background: none; color: var(--gray-500); }
+.btn-ghost:hover { background: var(--gray-100); color: var(--gray-700); }
+
+/* 主容器 */
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+/* 搜索区 */
+.search-area { background: white; border-radius: 12px; padding: 24px; box-shadow: var(--shadow); margin-bottom: 24px; }
+.search-bar { display: flex; gap: 12px; }
+.search-input { flex: 1; padding: 10px 16px; border: 2px solid var(--gray-200); border-radius: var(--radius); font-size: 15px; transition: border-color 0.15s; }
+.search-input:focus { outline: none; border-color: var(--primary-light); }
+.search-filters { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.filter-tag { padding: 4px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; border: 1px solid var(--gray-200); background: white; color: var(--gray-700); transition: all 0.15s; }
+.filter-tag.active, .filter-tag:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* 双栏布局 */
+.main-layout { display: grid; grid-template-columns: 1fr 380px; gap: 24px; }
+@media (max-width: 900px) { .main-layout { grid-template-columns: 1fr; } }
+
+/* 案例卡片 */
+.case-list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.case-count { font-size: 14px; color: var(--gray-500); }
+.case-card { background: white; border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); cursor: pointer; transition: all 0.15s; border: 2px solid transparent; }
+.case-card:hover { border-color: var(--primary-light); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.case-card.selected { border-color: var(--primary); background: var(--primary-bg); }
+.case-card-title { font-size: 16px; font-weight: 600; color: var(--gray-900); margin-bottom: 6px; }
+.case-card-meta { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.badge { padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+.badge-category { background: #DBEAFE; color: #1E40AF; }
+.badge-tech { background: #D1FAE5; color: #065F46; font-size: 11px; }
+.case-card-problem { font-size: 13px; color: var(--gray-500); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.case-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: var(--gray-500); }
+.card-actions { display: flex; gap: 6px; }
+.card-action-btn { background: none; border: 1px solid var(--gray-300); border-radius: 4px; padding: 2px 8px; cursor: pointer; font-size: 12px; color: var(--gray-500); transition: all 0.15s; }
+.card-action-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
+.card-action-btn.danger:hover { border-color: var(--danger); color: var(--danger); background: #FEE2E2; }
+
+/* 右侧面板 */
+.right-panel { display: flex; flex-direction: column; gap: 16px; }
+.panel { background: white; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.panel-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+
+/* 案例详情 */
+.detail-panel { }
+.detail-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; line-height: 1.4; }
+.detail-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.detail-section { margin-bottom: 16px; }
+.detail-label { font-size: 13px; font-weight: 600; color: var(--gray-500); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.detail-value { font-size: 14px; color: var(--gray-700); line-height: 1.7; white-space: pre-wrap; }
+.detail-value ul { padding-left: 20px; }
+.solution-step { background: var(--gray-50); padding: 8px 12px; border-radius: 6px; margin-bottom: 6px; font-size: 14px; border-left: 3px solid var(--primary); }
+
+/* AI分析面板 */
+.ai-panel { }
+.ai-loading { display: flex; align-items: center; gap: 8px; color: var(--primary); font-size: 14px; }
+.ai-loading .dot { width: 6px; height: 6px; background: var(--primary); border-radius: 50%; animation: pulse 1.2s infinite; }
+.ai-loading .dot:nth-child(2) { animation-delay: 0.2s; }
+.ai-loading .dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+.ai-result { font-size: 14px; color: var(--gray-700); line-height: 1.7; white-space: pre-wrap; }
+
+/* 联网搜索结果 */
+.web-result { border: 1px solid var(--gray-200); border-radius: 6px; padding: 10px; margin-bottom: 8px; }
+.web-result a { color: var(--primary); text-decoration: none; font-size: 14px; font-weight: 500; }
+.web-result a:hover { text-decoration: underline; }
+.web-result p { font-size: 12px; color: var(--gray-500); margin-top: 4px; }
+
+/* 表单 */
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; }
+.form-input, .form-textarea, .form-select { width: 100%; padding: 8px 12px; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 14px; font-family: inherit; transition: border-color 0.15s; }
+.form-input:focus, .form-textarea:focus, .form-select:focus { outline: none; border-color: var(--primary); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* 空状态 */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--gray-500); }
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 15px; }
+
+/* 模态框 */
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); z-index: 200; justify-content: center; align-items: center; }
+.modal-overlay.active { display: flex; }
+.modal { background: white; border-radius: 12px; width: 640px; max-width: 95vw; max-height: 90vh; overflow-y: auto; padding: 24px; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-title { font-size: 18px; font-weight: 700; }
+.modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--gray-500); }
+
+/* 反馈区 */
+.feedback-bar { display: flex; gap: 8px; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gray-200); }
+.feedback-btn { padding: 4px 12px; border-radius: 20px; border: 1px solid var(--gray-300); background: white; cursor: pointer; font-size: 13px; transition: all 0.15s; }
+.feedback-btn:hover { border-color: var(--primary); color: var(--primary); }
+.feedback-btn.active-yes { background: #D1FAE5; border-color: var(--success); color: var(--success); }
+.feedback-btn.active-no { background: #FEE2E2; border-color: var(--danger); color: var(--danger); }
+
+/* 分页 */
+.pagination { display: flex; justify-content: center; gap: 4px; margin-top: 16px; }
+.page-btn { padding: 6px 12px; border: 1px solid var(--gray-300); background: white; cursor: pointer; border-radius: 6px; font-size: 13px; }
+.page-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+.page-btn:hover:not(.active) { background: var(--gray-100); }
+
+/* AI提问区 */
+.ask-box { display: flex; gap: 8px; margin-bottom: 12px; }
+.ask-input { flex: 1; }
+
+/* 动画 */
+.fade-in { animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div class="logo" onclick="showPage('list')">📚 <span>智能案例库</span></div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm" onclick="showAiSettings()" id="aiStatusBtn" title="AI 设置">⚙️ AI设置</button>
+      <button class="btn btn-outline" onclick="showModal('add')">＋ 新增案例</button>
+    </div>
+  </div>
+</nav>
+
+<!-- 主内容区 -->
+<div class="container">
+  <!-- 搜索区 -->
+  <div class="search-area fade-in">
+    <div class="search-bar">
+      <input type="text" class="search-input" id="searchInput" placeholder="搜索案例...（输入问题关键词，如：超时、内存泄漏、死锁）" onkeyup="if(event.key==='Enter')doSearch()">
+      <button class="btn btn-primary" onclick="doSearch()">🔍 搜索</button>
+      <button class="btn btn-outline" onclick="aiAsk()" title="AI智能分析">🤖 AI提问</button>
+    </div>
+    <div class="search-filters" id="categoryFilters">
+      <span class="filter-tag active" onclick="filterByCategory('',this)">全部分类</span>
+    </div>
+  </div>
+
+  <!-- 列表+详情双栏 -->
+  <div class="main-layout">
+    <!-- 左：案例列表 -->
+    <div>
+      <div class="case-list-header">
+        <h3 id="listTitle">📋 全部案例</h3>
+        <span class="case-count" id="caseCount"></span>
+      </div>
+      <div id="caseList"></div>
+      <div class="pagination" id="pagination"></div>
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="icon">📭</div>
+        <p>暂无案例，点击右上角「新增案例」开始积累吧！</p>
+      </div>
+    </div>
+
+    <!-- 右：详情+AI面板 -->
+    <div class="right-panel">
+      <!-- 案例详情 -->
+      <div class="panel detail-panel" id="detailPanel">
+        <div class="panel-title">📄 案例详情</div>
+        <div id="detailContent" style="color:var(--gray-500);font-size:14px;text-align:center;padding:40px 0">
+          点击左侧案例查看详情
+        </div>
+      </div>
+
+      <!-- AI智能分析 -->
+      <div class="panel ai-panel">
+        <div class="panel-title">🤖 AI 智能分析</div>
+        <div class="ask-box">
+          <input type="text" class="form-input ask-input" id="aiAskInput" placeholder="描述你的问题，让AI分析..." onkeyup="if(event.key==='Enter')aiAsk()">
+          <button class="btn btn-primary btn-sm" onclick="aiAsk()">分析</button>
+        </div>
+        <div id="aiResult"></div>
+      </div>
+
+      <!-- 联网搜索 -->
+      <div class="panel">
+        <div class="panel-title">🌐 相关网络资源</div>
+        <div id="webSearchResult">
+          <div style="color:var(--gray-500);font-size:13px;text-align:center;padding:20px 0">搜索案例后自动展示相关网络资源</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新增/编辑案例模态框 -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">📝 新增案例</div>
+      <button class="modal-close" onclick="hideModal('add')">&times;</button>
+    </div>
+    <form id="caseForm" onsubmit="submitCase(event)">
+      <div class="form-group">
+        <label class="form-label">问题标题 *</label>
+        <input type="text" class="form-input" id="f_title" required placeholder="简短描述问题，如：API网关超时导致服务不可用">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">问题分类</label>
+          <select class="form-select" id="f_category">
+            <option value="">请选择</option>
+            <option>性能</option><option>数据一致性</option><option>前端</option>
+            <option>后端</option><option>部署运维</option><option>安全</option>
+            <option>网络</option><option>数据库</option><option>中间件</option>
+            <option>其他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">发生时间</label>
+          <input type="date" class="form-input" id="f_occurred_at">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">问题描述 *</label>
+        <textarea class="form-textarea" id="f_problem" required placeholder="详细描述问题的现象、影响范围、触发条件等"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">根因分析</label>
+        <textarea class="form-textarea" id="f_root_cause" placeholder="导致问题的根本原因是什么？"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">解决方案 *</label>
+        <textarea class="form-textarea" id="f_solution" required placeholder="逐步列出解决方案，每行一条&#10;如：&#10;1. 调整网关超时时间为5s&#10;2. 增加缓存层&#10;3. 添加熔断机制"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">技术栈</label>
+          <input type="text" class="form-input" id="f_tech_stack" placeholder="如：Nginx, Redis, MySQL">
+        </div>
+        <div class="form-group">
+          <label class="form-label">处理人</label>
+          <input type="text" class="form-input" id="f_handlers" placeholder="如：张三,李四">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">参考资料链接</label>
+        <input type="text" class="form-input" id="f_ref_links" placeholder="相关文档、文章链接（选填）">
+      </div>
+      <div style="display:flex;gap:12px;justify-content:flex-end">
+        <button type="button" class="btn btn-ghost" onclick="hideModal('add')">取消</button>
+        <button type="submit" class="btn btn-primary" id="submitBtn">保存案例</button>
+      </div>
+      <input type="hidden" id="f_id" value="">
+    </form>
+  </div>
+</div>
+
+<!-- AI 设置模态框 -->
+<div class="modal-overlay" id="aiSettingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🤖 AI 大模型设置</div>
+      <button class="modal-close" onclick="hideModal('aiSettings')">&times;</button>
+    </div>
+    <div style="background:#FEF3C7;border-radius:8px;padding:12px;margin-bottom:16px;font-size:13px;color:#92400E;line-height:1.6">
+      <b>为什么要配置 AI？</b><br>
+      配置 Kimi 或豆包 API Key 后，AI 分析将调用大模型生成专业的问题分析报告，比离线关键词匹配准确得多。<br>
+      <b>获取 API Key：</b>
+      <a href="https://platform.moonshot.cn" target="_blank" style="color:var(--primary)">Kimi (Moonshot)</a> 或
+      <a href="https://console.volcengine.com/ark" target="_blank" style="color:var(--primary)">豆包 (火山方舟)</a>
+    </div>
+    <div class="form-group">
+      <label class="form-label">选择 AI 服务商</label>
+      <select class="form-select" id="aiProvider" onchange="onProviderChange()">
+        <option value="">未选择（使用离线关键词匹配）</option>
+        <option value="kimi">Kimi (月之暗面 Moonshot)</option>
+        <option value="doubao">豆包 (字节跳动 火山方舟)</option>
+      </select>
+    </div>
+    <div id="kimiConfig" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Kimi API Key</label>
+        <input type="password" class="form-input" id="kimiApiKey" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx">
+        <div style="font-size:12px;color:var(--gray-500);margin-top:4px">
+          在 <a href="https://platform.moonshot.cn/console/api-keys" target="_blank" style="color:var(--primary)">Moonshot 控制台</a> 创建 API Key，新用户有免费额度
+        </div>
+      </div>
+    </div>
+    <div id="doubaoConfig" style="display:none">
+      <div class="form-group">
+        <label class="form-label">豆包 API Key</label>
+        <input type="password" class="form-input" id="doubaoApiKey" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+      </div>
+      <div class="form-group">
+        <label class="form-label">模型名称（可选）</label>
+        <input type="text" class="form-input" id="doubaoModel" placeholder="doubao-pro-32k" value="doubao-pro-32k">
+        <div style="font-size:12px;color:var(--gray-500);margin-top:4px">
+          在 <a href="https://console.volcengine.com/ark/region:ark+cn-beijing/endpoint" target="_blank" style="color:var(--primary)">火山方舟控制台</a> 创建推理接入点
+        </div>
+      </div>
+    </div>
+    <div id="aiTestResult" style="display:none;border-radius:8px;padding:10px;margin-bottom:12px;font-size:13px"></div>
+    <div style="display:flex;gap:12px;justify-content:flex-end;align-items:center">
+      <span id="aiConfigStatus" style="font-size:13px;color:var(--gray-500);margin-right:auto"></span>
+      <button type="button" class="btn btn-ghost" onclick="hideModal('aiSettings')">取消</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="testAiConnection()">🔌 测试连接</button>
+      <button type="button" class="btn btn-primary" onclick="saveAiConfig()">💾 保存配置</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ 状态 ============
+let allCases = [];
+let currentPage = 1;
+const perPage = 8;
+let currentCategory = '';
+let currentKeyword = '';
+let selectedCaseId = null;
+
+// ============ 初始化 ============
+window.onload = function() {
+  loadCases();
+  loadCategories();
+  initAiConfig();
+};
+
+// ============ 加载案例 ============
+function loadCases(page=1) {
+  currentPage = page;
+  let url = `/api/cases?page=${page}&per_page=${perPage}`;
+  if (currentCategory) url += `&category=${encodeURIComponent(currentCategory)}`;
+  if (currentKeyword) url += `&keyword=${encodeURIComponent(currentKeyword)}`;
+  
+  fetch(url)
+    .then(r => r.json())
+    .then(data => {
+      allCases = data.cases;
+      renderCaseList(data);
+    });
+}
+
+// ============ 渲染列表 ============
+function renderCaseList(data) {
+  const list = document.getElementById('caseList');
+  const empty = document.getElementById('emptyState');
+  
+  if (data.cases.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    document.getElementById('caseCount').textContent = `共 0 条`;
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+  
+  empty.style.display = 'none';
+  list.innerHTML = data.cases.map(c => `
+    <div class="case-card ${selectedCaseId===c.id?'selected':''}" onclick="showDetail(${c.id})">
+      <div class="case-card-title">${escHtml(c.title)}</div>
+      <div class="case-card-meta">
+        ${c.category ? `<span class="badge badge-category">${escHtml(c.category)}</span>` : ''}
+        ${(c.tech_stack||'').split(',').filter(t=>t.trim()).slice(0,3).map(t=>`<span class="badge badge-tech">${escHtml(t.trim())}</span>`).join('')}
+      </div>
+      <div class="case-card-problem">${escHtml((c.problem||'').substring(0,100))}${(c.problem||'').length>100?'...':''}</div>
+      <div class="case-card-footer">
+        <span>📅 ${c.occurred_at||'未知时间'}</span>
+        <div class="card-actions">
+          <button class="card-action-btn" onclick="event.stopPropagation();editCase(${c.id})" title="修改">✏️ 修改</button>
+          <button class="card-action-btn danger" onclick="event.stopPropagation();deleteCase(${c.id})" title="删除">🗑️</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  
+  document.getElementById('caseCount').textContent = `共 ${data.total} 条，第 ${data.page} 页`;
+  renderPagination(data.total, data.page, data.per_page);
+}
+
+// ============ 分页 ============
+function renderPagination(total, page, perPage) {
+  const totalPages = Math.ceil(total / perPage);
+  if (totalPages <= 1) { document.getElementById('pagination').innerHTML = ''; return; }
+  let html = '';
+  if (page > 1) html += `<button class="page-btn" onclick="loadCases(${page-1})">‹</button>`;
+  for (let i=1; i<=totalPages; i++) {
+    if (Math.abs(i-page)<=2 || i===1 || i===totalPages) {
+      html += `<button class="page-btn ${i===page?'active':''}" onclick="loadCases(${i})">${i}</button>`;
+    } else if (html.slice(-1)!=='...') {
+      html += `<span class="page-btn" style="border:none;cursor:default">...</span>`;
+    }
+  }
+  if (page < totalPages) html += `<button class="page-btn" onclick="loadCases(${page+1})">›</button>`;
+  document.getElementById('pagination').innerHTML = html;
+}
+
+// ============ 搜索 ============
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) {
+    currentKeyword = '';
+    loadCases(1);
+    document.getElementById('webSearchResult').innerHTML = '<div style="color:var(--gray-500);font-size:13px;text-align:center;padding:20px 0">搜索案例后自动展示相关网络资源</div>';
+    document.getElementById('aiResult').innerHTML = '';
+    return;
+  }
+  currentKeyword = q;
+  
+  // 本地搜索
+  fetch(`/api/search?q=${encodeURIComponent(q)}`)
+    .then(r => r.json())
+    .then(data => {
+      if (data.local_results.length > 0) {
+        allCases = data.local_results;
+        renderCaseList({cases: data.local_results, total: data.local_results.length, page:1, per_page:perPage});
+        document.getElementById('listTitle').textContent = `🔍 搜索"${escHtml(q)}"的结果`;
+      } else {
+        document.getElementById('caseList').innerHTML = '';
+        document.getElementById('emptyState').style.display = 'block';
+        document.getElementById('listTitle').textContent = `🔍 搜索"${escHtml(q)}"的结果`;
+        document.getElementById('caseCount').textContent = '共 0 条';
+      }
+    });
+
+  // 联网搜索
+  document.getElementById('webSearchResult').innerHTML = '<div class="ai-loading"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:8px">正在搜索网络资源...</span></div>';
+  fetch(`/api/web_search?q=${encodeURIComponent(q)}`)
+    .then(r => r.json())
+    .then(data => {
+      const results = data.results || [];
+      if (results.length === 0) {
+        document.getElementById('webSearchResult').innerHTML = '<div style="color:var(--gray-500);font-size:13px">未找到相关网络资源</div>';
+        return;
+      }
+      document.getElementById('webSearchResult').innerHTML = results.map(r => `
+        <div class="web-result">
+          <a href="${escHtml(r.url)}" target="_blank">${escHtml(r.title)}</a>
+          <p>${escHtml((r.snippet||'').substring(0,150))}</p>
+        </div>
+      `).join('');
+    })
+    .catch(() => {
+      document.getElementById('webSearchResult').innerHTML = '<div style="color:var(--gray-500);font-size:13px">网络搜索暂时不可用</div>';
+    });
+
+  // 自动AI分析
+  aiAskFromQuery(q);
+}
+
+// ============ 显示详情 ============
+function showDetail(id) {
+  selectedCaseId = id;
+  // 刷新列表高亮
+  loadCases(currentPage);
+  
+  fetch(`/api/cases/${id}`)
+    .then(r => r.json())
+    .then(c => {
+      document.getElementById('detailContent').innerHTML = `
+        <div class="detail-title">${escHtml(c.title)}</div>
+        <div class="detail-meta">
+          ${c.category ? `<span class="badge badge-category">${escHtml(c.category)}</span>` : ''}
+          <span style="font-size:13px;color:var(--gray-500)">📅 ${c.occurred_at||'未知时间'}</span>
+          <span style="font-size:13px;color:var(--gray-500)">👤 ${c.handlers||'匿名'}</span>
+        </div>
+        
+        <div class="detail-section">
+          <div class="detail-label">问题描述</div>
+          <div class="detail-value">${escHtml(c.problem||'无')}</div>
+        </div>
+        
+        <div class="detail-section">
+          <div class="detail-label">根因分析</div>
+          <div class="detail-value">${escHtml(c.root_cause||'未填写')}</div>
+        </div>
+        
+        <div class="detail-section">
+          <div class="detail-label">解决方案</div>
+          <div class="detail-value">${(c.solution||'').split('\n').filter(s=>s.trim()).map(s=>`<div class="solution-step">${escHtml(s)}</div>`).join('')||'<span style="color:var(--gray-500)">未填写</span>'}</div>
+        </div>
+        
+        ${(c.tech_stack||'') ? `<div class="detail-section"><div class="detail-label">技术栈</div><div class="detail-value">${(c.tech_stack||'').split(',').map(t=>`<span class="badge badge-tech" style="margin-right:4px">${escHtml(t.trim())}</span>`).join('')}</div></div>` : ''}
+        
+        ${(c.ref_links||'') ? `<div class="detail-section"><div class="detail-label">参考资料</div><div class="detail-value"><a href="${escHtml(c.ref_links)}" target="_blank">${escHtml(c.ref_links)}</a></div></div>` : ''}
+        
+        <div class="feedback-bar">
+          <span style="font-size:13px;color:var(--gray-500)">这个案例对你有帮助吗？</span>
+          <button class="feedback-btn" id="fb-yes" onclick="submitFeedback(${c.id},1,this)">👍 有用</button>
+          <button class="feedback-btn" id="fb-no" onclick="submitFeedback(${c.id},0,this)">👎 无用</button>
+          <span style="margin-left:auto;font-size:12px;color:var(--gray-400)">更新于：${(c.updated_at||'').substring(0,10)}</span>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="editCase(${c.id})">✏️ 编辑</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCase(${c.id})">🗑️ 删除</button>
+        </div>
+      `;
+    });
+
+  // 联动AI分析
+  fetch(`/api/cases/${id}`).then(r=>r.json()).then(c=>{
+    document.getElementById('aiAskInput').value = c.problem || c.title;
+    aiAsk();
+  });
+}
+
+// ============ AI提问 ============
+function aiAsk() {
+  const q = document.getElementById('aiAskInput').value.trim();
+  if (!q) return;
+  aiAnalyze(q);
+}
+
+function aiAskFromQuery(q) {
+  document.getElementById('aiAskInput').value = q;
+  aiAnalyze(q);
+}
+
+function aiAnalyze(question) {
+  const resultDiv = document.getElementById('aiResult');
+  resultDiv.innerHTML = '<div class="ai-loading"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:8px">AI 正在分析中...</span></div>';
+  
+  fetch('/api/ai_analyze', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({problem: question})
+  })
+  .then(r => r.json())
+  .then(data => {
+    let html = '';
+
+    // AI 状态标签
+    if (data.ai_enabled && data.provider) {
+      html += '<div style="font-size:11px;color:var(--success);margin-bottom:8px">🤖 由 ' + data.provider.toUpperCase() + ' AI 大模型生成</div>';
+    } else {
+      html += '<div style="font-size:11px;color:var(--warning);margin-bottom:8px">⚠️ 离线模式 — <a href="#" onclick="showAiSettings();return false" style="color:var(--primary)">配置 AI 大模型</a> 获取更精准分析</div>';
+    }
+
+    // AI 错误提示
+    if (data.ai_error && !data.ai_analysis) {
+      html += '<div style="background:#FEE2E2;border-radius:6px;padding:10px;margin-bottom:10px;font-size:13px;color:var(--danger)">';
+      html += '<b>AI 调用失败：</b>' + escHtml(data.ai_error);
+      if (data.ai_error.indexOf('429') > -1 || data.ai_error.indexOf('频率') > -1) {
+        html += '<br><span style="color:#92400E">💡 Kimi 免费版限制 3次/分钟，请等待 60 秒后重试</span>';
+      }
+      html += '<br>已自动切换到离线分析模式';
+      html += '</div>';
+    }
+
+    // 分析内容
+    html += '<div class="ai-result">' + escHtml(data.analysis||'').replace(/\n/g,'<br>') + '</div>';
+
+    // 相似案例
+    if (data.similar_cases && data.similar_cases.length > 0) {
+      html += '<div style="margin-top:12px;border-top:1px solid var(--gray-200);padding-top:10px">';
+      html += '<div style="font-size:13px;font-weight:600;color:var(--gray-700);margin-bottom:6px">📋 案例库相似案例：</div>';
+      data.similar_cases.forEach(function(c) {
+        html += '<div class="web-result" style="cursor:pointer" onclick="showDetail(' + c.id + ')"><span style="color:var(--primary);font-weight:500;font-size:13px">' + escHtml(c.title) + '</span><span style="font-size:11px;color:var(--gray-500);margin-left:8px">' + (c.category||'') + '</span></div>';
+      });
+      html += '</div>';
+    }
+
+    resultDiv.innerHTML = html;
+  })
+  .catch(function(err) {
+    resultDiv.innerHTML = '<div style="color:var(--danger);font-size:13px;padding:10px;background:#FEE2E2;border-radius:6px">❌ AI分析请求失败，请确认：<br>1. Flask 后端是否在运行<br>2. 浏览器控制台是否有报错<br><br><a href="#" onclick="showAiSettings();return false" style="color:var(--primary)">点击配置 AI 大模型</a></div>';
+  });
+}
+
+// ============ AI 设置 ============
+function showAiSettings() {
+  document.getElementById('aiSettingsModal').classList.add('active');
+  document.getElementById('aiTestResult').style.display = 'none';
+  loadAiConfig();
+}
+
+function loadAiConfig() {
+  fetch('/api/config')
+    .then(r => r.json())
+    .then(config => {
+      document.getElementById('aiProvider').value = config.ai_provider || '';
+      document.getElementById('doubaoModel').value = config.doubao_model || 'doubao-pro-32k';
+      onProviderChange();
+      updateAiStatusBtn(config);
+    })
+    .catch(() => {});
+}
+
+function onProviderChange() {
+  const provider = document.getElementById('aiProvider').value;
+  document.getElementById('kimiConfig').style.display = provider === 'kimi' ? 'block' : 'none';
+  document.getElementById('doubaoConfig').style.display = provider === 'doubao' ? 'block' : 'none';
+}
+
+function updateAiStatusBtn(config) {
+  const btn = document.getElementById('aiStatusBtn');
+  if (config && config.ai_provider) {
+    btn.textContent = '🤖 ' + config.ai_provider.toUpperCase();
+    btn.style.color = 'var(--success)';
+    btn.style.borderColor = 'var(--success)';
+  } else {
+    btn.textContent = '⚙️ AI设置';
+    btn.style.color = '';
+    btn.style.borderColor = '';
+  }
+}
+
+function saveAiConfig() {
+  const provider = document.getElementById('aiProvider').value;
+  const body = { ai_provider: provider };
+
+  if (provider === 'kimi') {
+    body.kimi_api_key = document.getElementById('kimiApiKey').value.trim();
+  } else if (provider === 'doubao') {
+    body.doubao_api_key = document.getElementById('doubaoApiKey').value.trim();
+    body.doubao_model = document.getElementById('doubaoModel').value.trim();
+  }
+
+  const resultDiv = document.getElementById('aiTestResult');
+  resultDiv.style.display = 'block';
+  resultDiv.style.background = '#FEF3C7';
+  resultDiv.style.color = '#92400E';
+  resultDiv.innerHTML = '⏳ 正在保存配置...';
+
+  fetch('/api/config', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  })
+  .then(r => r.json())
+  .then(data => {
+    updateAiStatusBtn(data);
+
+    if (data.has_key) {
+      // 已设置 Key，提示用户测试
+      document.getElementById('aiConfigStatus').textContent = provider.toUpperCase() + ' 已配置';
+      resultDiv.style.background = '#D1FAE5';
+      resultDiv.style.color = '#065F46';
+      resultDiv.innerHTML = '✅ ' + data.message + '<br><br><button class="btn btn-primary btn-sm" onclick="doTestConnection()" style="margin-top:4px">🔗 点击测试连接</button>';
+    } else if (!provider) {
+      document.getElementById('aiConfigStatus').textContent = '离线模式';
+      resultDiv.innerHTML = '💡 未选择服务商，将使用离线关键词分析模式。';
+    } else {
+      document.getElementById('aiConfigStatus').textContent = provider.toUpperCase() + '（待输入 Key）';
+      resultDiv.style.background = '#FEF3C7';
+      resultDiv.style.color = '#92400E';
+      resultDiv.innerHTML = '⚠️ 已保存服务商，但 API Key 为空<br><small>请输入有效的 API Key 后重新保存并测试</small>';
+    }
+  })
+  .catch(err => {
+    resultDiv.style.background = '#FEE2E2';
+    resultDiv.style.color = '#991B1B';
+    resultDiv.innerHTML = '❌ 保存失败：' + err;
+  });
+}
+
+function testAiConnection() {
+  // 独立测试连接（不再依赖保存流程）
+  doTestConnection();
+}
+
+function doTestConnection() {
+  const resultDiv = document.getElementById('aiTestResult');
+  resultDiv.style.display = 'block';
+  resultDiv.style.background = '#FEF3C7';
+  resultDiv.style.color = '#92400E';
+  resultDiv.innerHTML = '⏳ 正在测试 AI 连接...';
+
+  fetch('/api/test_connection', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'}
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      resultDiv.style.background = '#D1FAE5';
+      resultDiv.style.color = '#065F46';
+      resultDiv.innerHTML = '✅ ' + data.msg;
+      document.getElementById('aiConfigStatus').textContent = 'AI 已就绪';
+      // 刷新页面上的 AI 状态
+      fetch('/api/config').then(r=>r.json()).then(c=>updateAiStatusBtn(c)).catch(()=>{});
+    } else {
+      resultDiv.style.background = '#FEE2E2';
+      resultDiv.style.color = '#991B1B';
+      resultDiv.innerHTML = '❌ ' + data.msg + '<br><br><small>常见解决方案：<br>1. 检查 API Key 是否正确复制（无多余空格）<br>2. 确认账户余额充足<br>3. 确认已开通 API 调用权限<br>4. Kimi: <a href="https://platform.moonshot.cn/console/api-keys" target="_blank" style="color:var(--primary)">获取 Key</a> | 豆包: <a href="https://console.volcengine.com/ark" target="_blank" style="color:var(--primary)">获取 Key</a></small>';
+    }
+  })
+  .catch(err => {
+    resultDiv.style.background = '#FEE2E2';
+    resultDiv.style.color = '#991B1B';
+    resultDiv.innerHTML = '❌ 测试请求失败：' + err;
+  });
+}
+
+// 页面加载时读取 AI 配置
+function initAiConfig() {
+  fetch('/api/config')
+    .then(r => r.json())
+    .then(config => updateAiStatusBtn(config))
+    .catch(() => {});
+}
+
+// ============ 反馈 ============
+function submitFeedback(caseId, helpful, btn) {
+  fetch('/api/feedback', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({case_id: caseId, helpful: helpful, comment: ''})
+  }).then(() => {
+    document.getElementById('fb-yes').className = 'feedback-btn' + (helpful===1?' active-yes':'');
+    document.getElementById('fb-no').className = 'feedback-btn' + (helpful===0?' active-no':'');
+  });
+}
+
+// ============ 分类筛选 ============
+function loadCategories() {
+  fetch('/api/categories')
+    .then(r => r.json())
+    .then(cats => {
+      const container = document.getElementById('categoryFilters');
+      // 清除之前的动态标签（保留第一个"全部分类"）
+      while (container.children.length > 1) {
+        container.removeChild(container.lastChild);
+      }
+      cats.forEach(c => {
+        const tag = document.createElement('span');
+        tag.className = 'filter-tag';
+        tag.textContent = `${c.name} (${c.count})`;
+        tag.onclick = () => filterByCategory(c.name, tag);
+        container.appendChild(tag);
+      });
+    });
+}
+
+function filterByCategory(cat, el) {
+  currentCategory = cat;
+  document.querySelectorAll('.search-filters .filter-tag').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('listTitle').textContent = cat ? `📋 ${cat}` : '📋 全部案例';
+  loadCases(1);
+}
+
+// ============ 新增/编辑案例 ============
+function showModal(type, data=null) {
+  document.getElementById('addModal').classList.add('active');
+  if (data) {
+    document.getElementById('modalTitle').textContent = '✏️ 编辑案例';
+    document.getElementById('f_id').value = data.id;
+    document.getElementById('f_title').value = data.title;
+    document.getElementById('f_category').value = data.category;
+    document.getElementById('f_problem').value = data.problem;
+    document.getElementById('f_root_cause').value = data.root_cause;
+    document.getElementById('f_solution').value = data.solution;
+    document.getElementById('f_tech_stack').value = data.tech_stack;
+    document.getElementById('f_occurred_at').value = data.occurred_at;
+    document.getElementById('f_handlers').value = data.handlers;
+    document.getElementById('f_ref_links').value = data.ref_links;
+  } else {
+    document.getElementById('modalTitle').textContent = '📝 新增案例';
+    document.getElementById('caseForm').reset();
+    document.getElementById('f_id').value = '';
+  }
+}
+function hideModal(type) {
+  if (type === 'aiSettings') {
+    document.getElementById('aiSettingsModal').classList.remove('active');
+  } else {
+    document.getElementById('addModal').classList.remove('active');
+  }
+}
+
+function submitCase(e) {
+  e.preventDefault();
+  const id = document.getElementById('f_id').value;
+  const data = {
+    title: document.getElementById('f_title').value,
+    category: document.getElementById('f_category').value,
+    problem: document.getElementById('f_problem').value,
+    root_cause: document.getElementById('f_root_cause').value,
+    solution: document.getElementById('f_solution').value,
+    tech_stack: document.getElementById('f_tech_stack').value,
+    occurred_at: document.getElementById('f_occurred_at').value,
+    handlers: document.getElementById('f_handlers').value,
+    ref_links: document.getElementById('f_ref_links').value,
+  };
+  
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `/api/cases/${id}` : '/api/cases';
+  
+  fetch(url, {
+    method: method,
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(data)
+  }).then(r => {
+    if (!r.ok) throw new Error('服务器返回错误：' + r.status);
+    return r.json();
+  }).then((result) => {
+    if (result.error) throw new Error(result.error);
+    hideModal();
+    loadCases(1);
+    loadCategories();
+    alert(id ? '更新成功！' : '创建成功！');
+  }).catch(err => {
+    alert('保存失败：' + err.message + '\n\n请确认 Flask 服务是否正在运行（python app.py）');
+    console.error('提交案例失败：', err);
+  });
+}
+
+function editCase(id) {
+  fetch(`/api/cases/${id}`).then(r=>r.json()).then(c => showModal('add', c));
+}
+
+function deleteCase(id) {
+  if (!confirm('确定要删除这个案例吗？')) return;
+  fetch(`/api/cases/${id}`, {method:'DELETE'}).then(() => {
+    selectedCaseId = null;
+    document.getElementById('detailContent').innerHTML = '<div style="color:var(--gray-500);font-size:14px;text-align:center;padding:40px 0">点击左侧案例查看详情</div>';
+    loadCases(1);
+    loadCategories();
+  });
+}
+
+// ============ 工具函数 ============
+function escHtml(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
