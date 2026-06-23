@@ -15,6 +15,9 @@ env/
 # 临时文件
 server_status.json
 start_and_report.py
+git_*.py
+install_git*.py
+git_result.json
 
 # IDE
 .vscode/
